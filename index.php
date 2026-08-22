@@ -2,40 +2,176 @@
 require_once 'config/db.php';
 session_start();
 
-// TODO (Commit 2): fetch real posts
-// $stmt = $pdo->query("SELECT blogPost.*, user.username FROM blogPost JOIN user ON blogPost.user_id = user.id ORDER BY created_at DESC");
-// $posts = $stmt->fetchAll();
+// Build list with optional search, tag, category filters and pagination
+$q = trim($_GET['q'] ?? '');
+$tagFilter = trim($_GET['tag'] ?? '');
+$categoryFilter = trim($_GET['category'] ?? '');
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 6;
+$offset = ($page - 1) * $perPage;
+
+$where = [];
+$params = [];
+if ($q !== '') {
+    $where[] = '(blogPost.title LIKE :q OR blogPost.content LIKE :q OR blogPost.tags LIKE :q)';
+    $params[':q'] = "%$q%";
+}
+if ($tagFilter !== '') {
+    $where[] = 'blogPost.tags LIKE :tag';
+    $params[':tag'] = "%" . $tagFilter . "%";
+}
+if ($categoryFilter !== '') {
+    $where[] = 'blogPost.category = :category';
+    $params[':category'] = $categoryFilter;
+}
+$whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+try {
+    $countStmt = $pdo->prepare("SELECT COUNT(*) FROM blogPost JOIN user ON blogPost.user_id = user.id $whereSql");
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+
+    $stmt = $pdo->prepare("SELECT blogPost.*, user.username FROM blogPost JOIN user ON blogPost.user_id = user.id $whereSql ORDER BY blogPost.created_at DESC LIMIT :limit OFFSET :offset");
+    foreach ($params as $k => $v) $stmt->bindValue($k, $v);
+    $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+    $stmt->execute();
+    $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    $posts = [];
+    $total = 0;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Blog App</title>
+    <title>Travel Journal</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav>
-        <span class="brand">MyBlog</span>
-        <div>
+        <span class="brand">Travelogue</span>
+        <div class="header-right">
             <a href="index.php">Home</a>
-            <a href="editor.php">New Post</a>
-            <a href="auth/login.php">Login</a>
-            <a href="auth/register.php">Register</a>
+            <?php if (!empty($_SESSION['user_id'])): ?>
+                <a href="editor.php">New Story</a>
+                <span><?= htmlspecialchars($_SESSION['username']) ?></span>
+                <a href="auth/logout.php">Logout</a>
+            <?php else: ?>
+                <a href="auth/login.php">Login</a>
+                <a href="auth/register.php">Register</a>
+            <?php endif; ?>
         </div>
     </nav>
 
-    <div class="container">
-        <h1>Latest Posts</h1>
-
-        <!-- Placeholder card - replace with dynamic loop in Commit 2 -->
-        <div class="blog-card">
-            <h2>Sample Blog Title</h2>
-            <p class="blog-meta">By Author Name &middot; Jan 1, 2026</p>
-            <p>This is a preview of the blog content...</p>
-            <div class="blog-actions">
-                <a href="view.php?id=1">Read More</a>
+    <div class="site-wrapper">
+        <!-- Hero similar to melody: large rounded card with left text and right image -->
+        <header class="hero-card">
+            <div class="hero-left">
+                <h1>Journeys that inspire</h1>
+                <p class="lead">Stories, tips and photo-essays from travelers around the world. Discover places to go, how to get there, and what to do.</p>
+                <form class="hero-cta" method="GET" action="#">
+                    <input type="email" name="email" placeholder="Your email address" aria-label="Email">
+                    <button type="button" onclick="alert('Thanks — this is a demo')">Get Started</button>
+                </form>
             </div>
-        </div>
+            <div class="hero-right">
+                <!-- Place your hero image at assets/images/hero.jpg (create assets/images/ and upload a JPG/PNG named hero.jpg) -->
+                <div class="hero-image" aria-hidden="true">&nbsp;</div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <section class="featured">
+                <h2>Featured Travel Stories</h2>
+                <form method="GET" action="index.php" style="margin:8px 0 14px">
+                    <input type="text" name="q" placeholder="Search stories, tags or locations" value="<?= htmlspecialchars($q) ?>" style="padding:0.6rem 0.8rem;width:65%;border-radius:8px;border:1px solid rgba(15,23,32,0.06)">
+                    <input type="text" name="tag" placeholder="tag" value="<?= htmlspecialchars($tagFilter) ?>" style="padding:0.6rem 0.8rem;width:18%;border-radius:8px;border:1px solid rgba(15,23,32,0.06);margin-left:0.6rem">
+                    <button type="submit" style="margin-left:0.6rem;padding:0.55rem 0.9rem;border-radius:8px">Search</button>
+                </form>
+
+                <div class="featured-grid">
+                    <?php
+                    $featured = array_slice($posts, 0, 3);
+                    if (empty($featured)) {
+                        // sample placeholders when no posts exist
+                        $samples = [
+                            ['title' => 'Hiking the Dolomites', 'excerpt' => 'A sunrise hike across dramatic peaks and alpine meadows...'],
+                            ['title' => 'A Weekend in Kyoto', 'excerpt' => 'Temples, tea houses, and the magic of autumn colors.'],
+                            ['title' => 'Road Trip: Pacific Coast', 'excerpt' => 'Coastal cliffs, seaside towns, and endless ocean views.']
+                        ];
+                        foreach ($samples as $s) {
+                            echo "<article class=\"feat-card\"><div class=\"feat-thumb\">&nbsp;</div><h3>".htmlspecialchars($s['title'])."</h3><p>".htmlspecialchars($s['excerpt'])."</p></article>";
+                        }
+                    } else {
+                        foreach ($featured as $f) {
+                            $imgHtml = '';
+                            if (!empty($f['image'])) {
+                                $imgHtml = '<div class="feat-thumb" style="background-image:url(uploads/'.htmlspecialchars($f['image']).');background-size:cover;background-position:center"></div>';
+                                echo "<article class=\"feat-card\">$imgHtml<h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></article>";
+                            } else {
+                                echo "<article class=\"feat-card\"><div class=\"feat-thumb\">&nbsp;</div><h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></article>";
+                            }
+                        }
+                    }
+                    ?>
+                </div>
+
+                <section class="latest" style="margin-top:1.2rem">
+                    <h3>Latest Stories</h3>
+                    <?php if (!empty($posts)): ?>
+                        <?php foreach ($posts as $p): ?>
+                            <article class="feat-card" style="display:flex;gap:12px;align-items:flex-start">
+                                <div style="width:140px;height:100px;border-radius:8px;overflow:hidden;background:#e9f6f3">
+                                    <?php if (!empty($p['image'])): ?>
+                                        <img src="uploads/<?= htmlspecialchars($p['image']) ?>" alt="thumb" style="width:100%;height:100%;object-fit:cover">
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <h4><?= htmlspecialchars($p['title']) ?></h4>
+                                    <p style="color:#475569;font-size:0.95rem"><?= htmlspecialchars(substr($p['content'],0,160)) ?>...</p>
+                                    <p class="blog-meta">By <a href="profile.php?user=<?= (int)$p['user_id'] ?>"><?= htmlspecialchars($p['username']) ?></a> · <?= date('M j, Y', strtotime($p['created_at'])) ?> · <?= htmlspecialchars($p['location'] ?? '') ?></p>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+
+                        <div style="margin-top:0.8rem">
+                            <?php
+                            $totalPages = max(1, ceil($total / $perPage));
+                            if ($page > 1) echo '<a href="?page='.($page-1).'&q='.urlencode($q).'&tag='.urlencode($tagFilter).'">&laquo; Prev</a> ';
+                            echo " Page $page of $totalPages ";
+                            if ($page < $totalPages) echo ' <a href="?page='.($page+1).'&q='.urlencode($q).'&tag='.urlencode($tagFilter).'">Next &raquo;</a>';
+                            ?>
+                        </div>
+                    <?php else: ?>
+                        <p>No stories found.</p>
+                    <?php endif; ?>
+                </section>
+            </section>
+
+            <aside class="popular">
+                <h3>Weekly Popular</h3>
+                <ol class="popular-list">
+                    <?php
+                    $popular = array_slice($posts, 0, 5);
+                    if (empty($popular)) {
+                        $pSamples = ['Harmony in our life', 'Moment of silence', 'The sound of nature'];
+                        foreach ($pSamples as $i => $ps) {
+                            echo "<li><span class=\"pos\">".(($i+1))."</span> <span class=\"p-title\">".htmlspecialchars($ps)."</span><span class=\"plays\">".number_format(rand(20000,900000))." played</span></li>";
+                        }
+                    } else {
+                        foreach ($popular as $i => $p) {
+                            echo "<li><span class=\"pos\">".($i+1)."</span> <span class=\"p-title\">".htmlspecialchars($p['title'])."</span><span class=\"plays\">".number_format(rand(1000,900000))." reads</span></li>";
+                        }
+                    }
+                    ?>
+                </ol>
+            </aside>
+        </main>
     </div>
+
+    <script src="js/main.js"></script>
 </body>
 </html>

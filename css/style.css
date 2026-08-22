@@ -4,79 +4,104 @@
     box-sizing: border-box;
 }
 
+:root{
+    --bg-start: #eaf8f1; /* pale green background */
+    --bg-end: #eef9f4;
+    --primary: #16a34a; /* emerald green */
+    --primary-dark: #0f7a36;
+    --card: #ffffff; /* light card */
+    --muted: #6b7280; /* muted grey */
+    --text-dark: #05200b; /* dark greenish text */
+    --accent: #f0fff4; /* soft accent */
+    --shadow: rgba(6,95,70,0.12);
+}
+
 body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: #f7f7f9;
-    color: #222;
+    background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+    color: var(--text-dark);
     line-height: 1.6;
+    min-height: 100vh;
 }
 
 nav {
-    background-color: #1f2937;
+    background: transparent;
     padding: 1rem 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid rgba(15, 122, 84, 0.06);
 }
 
 nav a {
-    color: #fff;
+    color: var(--text-dark);
     text-decoration: none;
     margin-left: 1.2rem;
     font-size: 0.95rem;
+    opacity: 0.95;
 }
 
 nav .brand {
-    font-weight: bold;
-    font-size: 1.2rem;
-    margin-left: 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--primary-dark);
 }
 
 .container {
-    max-width: 800px;
-    margin: 2rem auto;
+    max-width: 900px;
+    margin: 2.5rem auto;
     padding: 0 1rem;
 }
 
 .blog-card {
-    background: #fff;
-    border-radius: 8px;
+    background: var(--card);
+    color: var(--text-dark);
+    border-radius: 10px;
     padding: 1.5rem;
-    margin-bottom: 1.2rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 1.4rem;
+    box-shadow: 0 8px 28px var(--shadow);
 }
 
 .blog-card h2 {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
+    color: #111827;
 }
 
 .blog-meta {
     font-size: 0.85rem;
-    color: #666;
-    margin-bottom: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
 }
 
-.blog-actions a {
+.blog-actions a, .blog-actions .link-like {
     margin-right: 0.8rem;
-    font-size: 0.85rem;
-    color: #2563eb;
+    font-size: 0.9rem;
+    color: #111827;
     text-decoration: none;
 }
 
+.blog-content{
+    white-space: pre-wrap;
+    margin: 1rem 0;
+    color: #111827;
+}
+
 form {
-    background: #fff;
+    background: var(--card);
     padding: 1.5rem;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+    color: var(--text-dark);
 }
 
 form input, form textarea {
     width: 100%;
-    padding: 0.6rem;
+    padding: 0.7rem;
     margin-bottom: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    border: 1px solid #e6e7e8;
+    border-radius: 6px;
     font-size: 0.95rem;
+    color: var(--text-dark);
 }
 
 form textarea {
@@ -85,15 +110,96 @@ form textarea {
 }
 
 form button {
-    background-color: #2563eb;
-    color: #fff;
+    background-color: var(--primary-dark);
+    color: var(--card);
     border: none;
-    padding: 0.7rem 1.4rem;
-    border-radius: 4px;
+    padding: 0.8rem 1.6rem;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 0.95rem;
 }
 
 form button:hover {
-    background-color: #1d4ed8;
+    background-color: var(--primary);
 }
+
+/* small helpers */
+.link-like{
+    background: none;
+    border: none;
+    color: #ef4444; /* subtle red for delete */
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+}
+
+.header-right{display:flex;align-items:center;gap:1rem}
+
+@media (max-width:600px){
+    .container{padding:0 0.6rem}
+    nav{padding:0.8rem 1rem}
+}
+
+/* error message */
+.error{
+    color: #b91c1c;
+    background: #fff1f2;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+/* Site wrapper and melody-like hero + travel content styles */
+.site-wrapper{
+    max-width:1200px;margin:2.2rem auto;padding:2rem;background:linear-gradient(180deg,var(--bg-start),var(--bg-end));border-radius:18px;box-shadow:0 20px 50px var(--shadow);
+}
+
+/* Hero */
+.hero-card{display:flex;gap:2rem;background:var(--card);border-radius:14px;padding:2.2rem;align-items:center;overflow:hidden}
+.hero-left{flex:1}
+.hero-left h1{font-size:2.4rem;color:#0f1720;margin-bottom:0.6rem}
+.hero-left .lead{color:#475569;margin-bottom:1rem}
+.hero-cta{display:flex;gap:0.8rem;margin-top:0.8rem}
+.hero-cta input{flex:1;padding:0.9rem 1rem;border-radius:40px;border:1px solid rgba(15,122,84,0.08)}
+.hero-cta button{background:var(--primary);color:#fff;border:none;padding:0.75rem 1.1rem;border-radius:40px}
+.hero-right{width:420px}
+.hero-image{
+    height:220px;
+    border-radius:12px;
+    background-image: url('assets/images/hero.jpg'), linear-gradient(135deg,#dbeef0,#fff);
+    background-size: cover;
+    background-position: center;
+    box-shadow:0 10px 30px rgba(2,6,23,0.08);
+}
+
+/* Main grid with featured + sidebar */
+.main-grid{display:grid;grid-template-columns:1fr 320px;gap:1.6rem;margin-top:1.6rem}
+.featured h2{color:#0f1720;margin-bottom:0.9rem}
+.featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.feat-card{background:var(--card);border-radius:12px;padding:1rem;box-shadow:0 8px 24px rgba(6,95,70,0.06);color:var(--text-dark)}
+.feat-thumb{height:120px;border-radius:8px;background:linear-gradient(180deg,rgba(16,163,74,0.08),rgba(16,163,74,0.03));margin-bottom:0.8rem}
+.feat-card h3{font-size:1.05rem;margin-bottom:0.4rem}
+.feat-card p{color:var(--muted);font-size:0.92rem}
+
+.popular{background:transparent;padding:0}
+.popular h3{color:#0f1720;margin-bottom:0.8rem}
+.popular-list{list-style:none;padding-left:0}
+.popular-list li{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0;border-bottom:1px solid rgba(15,23,32,0.04)}
+.popular-list .pos{width:28px;height:28px;background:var(--card);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary-dark);font-weight:600}
+.popular-list .p-title{flex:1;color:var(--text-dark)}
+.popular-list .plays{color:var(--muted);font-size:0.85rem}
+
+/* Responsive tweaks */
+@media (max-width:900px){
+    .site-wrapper{padding:1.2rem}
+    .hero-right{display:none}
+    .main-grid{grid-template-columns:1fr}
+    .featured-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+    .hero-left h1{font-size:1.6rem}
+    .featured-grid{grid-template-columns:1fr}
+}
+
+

@@ -1,8 +1,32 @@
 <?php
 require_once '../config/db.php';
+require_once '../config/helpers.php';
 session_start();
 
-// TODO (Commit 2): handle POST - verify credentials, start session
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf($_POST['csrf_token'] ?? '')) {
+        $error = 'Invalid request (CSRF token).';
+    } else {
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !$password) {
+            $error = 'Invalid credentials.';
+        } else {
+            $stmt = $pdo->prepare('SELECT * FROM user WHERE email = ?');
+            $stmt->execute([$email]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($user && password_verify($password, $user['password'])) {
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['username'] = $user['username'];
+                header('Location: ../index.php');
+                exit;
+            } else {
+                $error = 'Invalid email or password.';
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,14 +38,24 @@ session_start();
 <body>
     <nav>
         <span class="brand">MyBlog</span>
-        <div>
+        <div class="header-right">
             <a href="../index.php">Home</a>
+            <?php if (!empty($_SESSION['user_id'])): ?>
+                <a href="../editor.php">New Post</a>
+                <span><?= htmlspecialchars($_SESSION['username']) ?></span>
+                <a href="../auth/logout.php">Logout</a>
+            <?php else: ?>
+                <a href="login.php">Login</a>
+                <a href="register.php">Register</a>
+            <?php endif; ?>
         </div>
     </nav>
 
     <div class="container">
         <h1>Login</h1>
+        <?php if (!empty($error)): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
         <form method="POST" action="#">
+            <?= csrf_field() ?>
             <input type="email" name="email" placeholder="Email" required>
             <input type="password" name="password" placeholder="Password" required>
             <button type="submit">Login</button>
