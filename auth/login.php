@@ -35,13 +35,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
-    <nav>
-        <span class="brand">MyBlog</span>
+<body class="auth-page">
+    <nav class="auth-nav">
+        <span class="brand">Travelogue</span>
         <div class="header-right">
             <a href="../index.php">Home</a>
             <?php if (!empty($_SESSION['user_id'])): ?>
-                <a href="../editor.php">New Post</a>
+                <a href="../editor.php">New Story</a>
                 <span><?= htmlspecialchars($_SESSION['username']) ?></span>
                 <a href="../auth/logout.php">Logout</a>
             <?php else: ?>
@@ -51,15 +51,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </nav>
 
-    <div class="container">
-        <h1>Login</h1>
-        <?php if (!empty($error)): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-        <form method="POST" action="#">
-            <?= csrf_field() ?>
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <button type="submit">Login</button>
-        </form>
+    <div class="container auth-container">
+        <div class="auth-card">
+            <h1>Login</h1>
+            <?php if (!empty($error)): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+            <form method="POST" action="#">
+                <?= csrf_field() ?>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p class="auth-switch">Need an account? <a href="register.php">Register</a></p>
+        </div>
     </div>
 </body>
 </html>

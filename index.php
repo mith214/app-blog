@@ -51,30 +51,28 @@ try {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav>
-        <span class="brand">Travelogue</span>
-        <div class="header-right">
-            <a href="index.php">Home</a>
-            <?php if (!empty($_SESSION['user_id'])): ?>
-                <a href="editor.php">New Story</a>
-                <span><?= htmlspecialchars($_SESSION['username']) ?></span>
-                <a href="auth/logout.php">Logout</a>
-            <?php else: ?>
-                <a href="auth/login.php">Login</a>
-                <a href="auth/register.php">Register</a>
-            <?php endif; ?>
-        </div>
-    </nav>
-
     <div class="site-wrapper">
+        <nav class="internal-nav">
+            <span class="brand">Travelogue</span>
+            <div class="header-right">
+                <a href="index.php">Home</a>
+                <?php if (!empty($_SESSION['user_id'])): ?>
+                    <a href="editor.php">New Story</a>
+                    <span><?= htmlspecialchars($_SESSION['username']) ?></span>
+                    <a href="auth/logout.php">Logout</a>
+                <?php else: ?>
+                    <a href="auth/login.php">Login</a>
+                    <a href="auth/register.php">Register</a>
+                <?php endif; ?>
+            </div>
+        </nav>
         <!-- Hero similar to melody: large rounded card with left text and right image -->
         <header class="hero-card">
             <div class="hero-left">
                 <h1>Journeys that inspire</h1>
                 <p class="lead">Stories, tips and photo-essays from travelers around the world. Discover places to go, how to get there, and what to do.</p>
-                <form class="hero-cta" method="GET" action="#">
-                    <input type="email" name="email" placeholder="Your email address" aria-label="Email">
-                    <button type="button" onclick="alert('Thanks — this is a demo')">Get Started</button>
+                <form class="hero-cta" method="GET" action="<?= !empty($_SESSION['user_id']) ? 'editor.php' : 'auth/login.php' ?>">
+                    <button type="submit">Write a blog</button>
                 </form>
             </div>
             <div class="hero-right">
@@ -152,18 +150,16 @@ try {
             </section>
 
             <aside class="popular">
-                <h3>Weekly Popular</h3>
+                <h3>Popular Stories</h3>
                 <ol class="popular-list">
                     <?php
                     $popular = array_slice($posts, 0, 5);
                     if (empty($popular)) {
-                        $pSamples = ['Harmony in our life', 'Moment of silence', 'The sound of nature'];
-                        foreach ($pSamples as $i => $ps) {
-                            echo "<li><span class=\"pos\">".(($i+1))."</span> <span class=\"p-title\">".htmlspecialchars($ps)."</span><span class=\"plays\">".number_format(rand(20000,900000))." played</span></li>";
-                        }
+                        echo '<li class="empty-popular">No published stories yet.</li>';
                     } else {
                         foreach ($popular as $i => $p) {
-                            echo "<li><span class=\"pos\">".($i+1)."</span> <span class=\"p-title\">".htmlspecialchars($p['title'])."</span><span class=\"plays\">".number_format(rand(1000,900000))." reads</span></li>";
+                            $meta = trim((string)($p['location'] ?? '')) ?: 'Travel story';
+                            echo '<li><span class="pos">'.($i+1).'</span> <span class="p-title">'.htmlspecialchars($p['title']).'</span><span class="plays">'.htmlspecialchars($meta).'</span></li>';
                         }
                     }
                     ?>
