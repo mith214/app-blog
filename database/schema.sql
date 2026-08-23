@@ -1,7 +1,7 @@
 -- Blog Application Database Schema
 -- IN2120 Web Programming
 
-CREATE DATABASE IF NOT EXISTS blog_app;
+CREATE DATABASE blog_app;
 USE blog_app;
 
 CREATE TABLE IF NOT EXISTS user (
