@@ -1,7 +1,5 @@
 <?php
-// Common helper functions for the app (placed in config/helpers.php)
 
-// CSRF token helpers
 function csrf_token() {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     if (empty($_SESSION['csrf_token'])) {

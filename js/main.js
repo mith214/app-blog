@@ -14,7 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Make composer input navigate to editor on click
     document.querySelectorAll('.composer-input, .composer-avatar').forEach(el => {
         el.addEventListener('click', (e) => {
             const editor = document.querySelector('a[href="editor.php"]');
@@ -22,13 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Live markdown preview in editor (simple client-side converter matching basic rules)
     const textarea = document.getElementById('content');
     const preview = document.getElementById('preview');
     if (textarea && preview) {
         const render = (text) => {
             if (!text) return '<p></p>';
-            // basic sanitization
             const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
             let out = esc(text);
             // code blocks ```

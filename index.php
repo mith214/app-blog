@@ -106,11 +106,12 @@ try {
                     } else {
                         foreach ($featured as $f) {
                             $imgHtml = '';
+                            $postId = (int)$f['id'];
                             if (!empty($f['image'])) {
                                 $imgHtml = '<div class="feat-thumb" style="background-image:url(uploads/'.htmlspecialchars($f['image']).');background-size:cover;background-position:center"></div>';
-                                echo "<article class=\"feat-card\">$imgHtml<h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></article>";
+                                echo "<article class=\"feat-card\"><a href=\"view.php?id={$postId}\" style=\"text-decoration:none;color:inherit\">$imgHtml<h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></a></article>";
                             } else {
-                                echo "<article class=\"feat-card\"><div class=\"feat-thumb\">&nbsp;</div><h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></article>";
+                                echo "<article class=\"feat-card\"><a href=\"view.php?id={$postId}\" style=\"text-decoration:none;color:inherit\"><div class=\"feat-thumb\">&nbsp;</div><h3>".htmlspecialchars($f['title'])."</h3><p>".htmlspecialchars(substr($f['content'],0,120))."</p></a></article>";
                             }
                         }
                     }
@@ -121,17 +122,19 @@ try {
                     <h3>Latest Stories</h3>
                     <?php if (!empty($posts)): ?>
                         <?php foreach ($posts as $p): ?>
-                            <article class="feat-card" style="display:flex;gap:12px;align-items:flex-start">
-                                <div style="width:140px;height:100px;border-radius:8px;overflow:hidden;background:#e9f6f3">
-                                    <?php if (!empty($p['image'])): ?>
-                                        <img src="uploads/<?= htmlspecialchars($p['image']) ?>" alt="thumb" style="width:100%;height:100%;object-fit:cover">
-                                    <?php endif; ?>
-                                </div>
-                                <div>
-                                    <h4><?= htmlspecialchars($p['title']) ?></h4>
-                                    <p style="color:#475569;font-size:0.95rem"><?= htmlspecialchars(substr($p['content'],0,160)) ?>...</p>
-                                    <p class="blog-meta">By <a href="profile.php?user=<?= (int)$p['user_id'] ?>"><?= htmlspecialchars($p['username']) ?></a> · <?= date('M j, Y', strtotime($p['created_at'])) ?> · <?= htmlspecialchars($p['location'] ?? '') ?></p>
-                                </div>
+                            <article class="feat-card" style="display:block">
+                                <a href="view.php?id=<?= (int)$p['id'] ?>" style="display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit">
+                                    <div style="width:140px;height:100px;border-radius:8px;overflow:hidden;background:#e9f6f3">
+                                        <?php if (!empty($p['image'])): ?>
+                                            <img src="uploads/<?= htmlspecialchars($p['image']) ?>" alt="thumb" style="width:100%;height:100%;object-fit:cover">
+                                        <?php endif; ?>
+                                    </div>
+                                    <div>
+                                        <h4><?= htmlspecialchars($p['title']) ?></h4>
+                                        <p style="color:#475569;font-size:0.95rem"><?= htmlspecialchars(substr($p['content'],0,160)) ?>...</p>
+                                        <p class="blog-meta">By <a href="profile.php?user=<?= (int)$p['user_id'] ?>"><?= htmlspecialchars($p['username']) ?></a> · <?= date('M j, Y', strtotime($p['created_at'])) ?> · <?= htmlspecialchars($p['location'] ?? '') ?></p>
+                                    </div>
+                                </a>
                             </article>
                         <?php endforeach; ?>
 
@@ -159,7 +162,8 @@ try {
                     } else {
                         foreach ($popular as $i => $p) {
                             $meta = trim((string)($p['location'] ?? '')) ?: 'Travel story';
-                            echo '<li><span class="pos">'.($i+1).'</span> <span class="p-title">'.htmlspecialchars($p['title']).'</span><span class="plays">'.htmlspecialchars($meta).'</span></li>';
+                            $pid = (int)$p['id'];
+                            echo '<li><a href="view.php?id='.$pid.'" style="display:flex;align-items:center;text-decoration:none;color:inherit"><span class="pos">'.($i+1).'</span> <span class="p-title">'.htmlspecialchars($p['title']).'</span><span class="plays">'.htmlspecialchars($meta).'</span></a></li>';
                         }
                     }
                     ?>
