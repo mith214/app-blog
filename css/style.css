@@ -338,9 +338,10 @@ form button:hover {
 .popular h3{color:#0f1720;margin-bottom:0.8rem}
 .popular-list{list-style:none;padding-left:0}
 .popular-list li{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0;border-bottom:1px solid rgba(15,23,32,0.04)}
+.popular-list li a{display:flex;align-items:center;gap:0.6rem;width:100%;text-decoration:none;color:inherit}
 .popular-list .pos{width:28px;height:28px;background:var(--card);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary-dark);font-weight:600}
 .popular-list .p-title{flex:1;color:var(--text-dark)}
-.popular-list .plays{color:var(--muted);font-size:0.85rem;max-width:110px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popular-list .plays{color:var(--muted);font-size:0.85rem;max-width:120px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 .popular-list .empty-popular{padding:0.8rem 0;color:var(--muted);list-style:none}
 
 /* Responsive tweaks */
