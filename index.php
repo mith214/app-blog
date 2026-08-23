@@ -98,12 +98,7 @@ try {
                         $samples = [
                             ['title' => 'Hiking the Dolomites', 'excerpt' => 'A sunrise hike across dramatic peaks and alpine meadows...'],
                             ['title' => 'A Weekend in Kyoto', 'excerpt' => 'Temples, tea houses, and the magic of autumn colors.'],
-                            ['title' => 'Road Trip: Pacific Coast', 'excerpt' => 'Coastal cliffs, seaside towns, and endless ocean views.'],
-                            ['title' => 'Backpacking in Patagonia', 'excerpt' => 'Glaciers, windswept plains, and the thrill of remoteness.'],
-                            ['title' => 'Culinary Tour of Marrakech', 'excerpt' => 'Spices, street food, and hidden riads to explore.'],
-                            ['title' => 'Cycling the Loire Valley', 'excerpt' => 'Châteaux, vineyards, and leisurely riverside routes.'],
-                            ['title' => 'Northern Lights in Tromsø', 'excerpt' => 'Chasing auroras and cozy stays under the Arctic sky.'],
-                            ['title' => 'Island Hopping in the Philippines', 'excerpt' => 'Hidden beaches, diving spots, and friendly island towns.']
+                            ['title' => 'Road Trip: Pacific Coast', 'excerpt' => 'Coastal cliffs, seaside towns, and endless ocean views.']
                         ];
                         foreach ($samples as $s) {
                             echo "<article class=\"feat-card\"><div class=\"feat-thumb\">&nbsp;</div><h3>".htmlspecialchars($s['title'])."</h3><p>".htmlspecialchars($s['excerpt'])."</p></article>";
